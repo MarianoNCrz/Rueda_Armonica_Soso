@@ -41,11 +41,12 @@ a{color:inherit}
 
 header.top{display:flex;flex-wrap:wrap;gap:12px 28px;align-items:flex-end;justify-content:space-between;padding-bottom:16px}
 header.top p{max-width:56ch;color:var(--dim);margin-top:8px}
-.tabs{display:flex;gap:4px;border-bottom:1px solid var(--line);margin-bottom:22px;overflow-x:auto}
-.tabs a{padding:10px 14px;text-decoration:none;color:var(--dim);font-weight:500;border-bottom:2px solid transparent;white-space:nowrap}
-.tabs a[aria-selected="true"]{color:var(--fg);font-weight:700;border-bottom-color:var(--fg)}
+.tabs{display:flex;gap:4px;border-top:1px solid var(--line);margin-top:28px;overflow-x:auto}
+.tabs a{flex:1;text-align:center;padding:12px 8px;text-decoration:none;color:var(--dim);font-weight:500;border-top:2px solid transparent;white-space:nowrap;opacity:.7}
+.tabs a[aria-selected="true"]{color:var(--fg);font-weight:700;border-top-color:var(--fg);opacity:1}
 .sec{display:none}
 .sec.on{display:block}
+.sec:not(#sec-rueda){padding-top:12px}
 
 .lv{display:inline-flex;align-items:center;gap:7px;font-size:12px;font-weight:600;padding:3px 10px 3px 8px;border-radius:99px;background:var(--panel2);white-space:nowrap}
 .lv::before{content:"";width:10px;height:10px;border-radius:50%;background:var(--lc)}
@@ -163,39 +164,32 @@ footer{margin-top:36px;font-size:13px;color:var(--dim);max-width:78ch}
 .presets button[aria-pressed="true"]{background:var(--panel2);opacity:1;box-shadow:inset 0 0 0 1px var(--fg)}
 .presets .dots{display:flex;gap:3px;height:9px}
 .presets .dots i{width:9px;height:9px;border-radius:50%;background:var(--lc)}
-.lvcards{display:grid;gap:12px}
-.lvcard{background:var(--panel);border:1px solid var(--line);border-left:6px solid var(--lc);border-radius:14px;padding:12px 14px}
-.lvh{display:flex;align-items:center;gap:10px;margin-bottom:8px}
-.lvh .num{opacity:1;flex:none;width:24px;height:24px;border-radius:50%;background:var(--lc);display:grid;place-items:center;font:700 14px var(--f-mono);text-shadow:0 0 3px rgba(0,0,0,.7)}
-.lvh b{font:700 17px var(--f-head)}
-.lvh span{font-size:13px;color:var(--dim);opacity:.8}
-.pasos-h{font-size:11px;font-weight:700;letter-spacing:.09em;text-transform:uppercase;color:#c9cdd8;margin:2px 0 -2px}
-.fam+.fam{margin-top:10px;padding-top:10px;border-top:1px solid var(--line)}
-.mv{display:grid;grid-template-columns:3.4em auto minmax(0,1fr);gap:4px 10px;align-items:center;padding:5px 0}
-.mv .paso{font:700 17px var(--f-mono);white-space:nowrap}
-.mv .knm{font-size:14px;min-width:0}
-.mv .knm small{display:block;font-size:12px;opacity:.75}
-.tag{display:inline-block;font-size:11px;font-weight:600;letter-spacing:.04em;text-transform:uppercase;padding:1px 7px;border-radius:99px;border:1px solid var(--line);margin-left:6px;vertical-align:1px}
-.tag.lum{background:#f8e33022;border-color:#f8e33066}
-.tag.osc{background:#9808f822;border-color:#9808f866}
-.info{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin-top:8px}
-.info div{background:#2a2e3d;border:1px solid #454b60;border-radius:8px;padding:7px 9px;font-size:14px;line-height:1.3}
-.info dt{font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:#d6d9e3;font-weight:700;margin-bottom:3px}
-.info dd{margin:0;color:#fff;font-weight:600}
-@media (max-width:340px){.info{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.info div:last-child{grid-column:1/-1}}
+.lvcards{display:grid;gap:10px}
+.lvcard{background:var(--panel);border:1px solid var(--line);border-left:5px solid var(--lc);border-radius:12px;padding:10px 12px}
+.lvh{display:flex;align-items:center;gap:9px;margin-bottom:6px}
+.lvh .num{flex:none;width:20px;height:20px;border-radius:50%;background:var(--lc)}
+.lvh p{font-size:14px;line-height:1.3}
+.lvh b{font-family:var(--f-head)}
+.mv{display:grid;grid-template-columns:3.2em minmax(0,1fr) 4.6em;gap:8px;align-items:center;padding:3px 0}
+.mv.cols{padding:2px 0 0}
+.mv.cols span{font-size:10.5px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:#c9cdd8}
+.mv.cols span:last-child,.mv .ene{text-align:center}
+.mv .paso{font:700 15px var(--f-mono);white-space:nowrap}
+.mv .tono{display:flex;align-items:center;gap:8px;min-width:0;font-size:14px}
+.mv .ene{font-size:20px;font-weight:700;line-height:1}
+.fam+.fam{margin-top:8px;padding-top:8px;border-top:1px solid var(--line)}
+.info{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;margin-top:6px}
+.info div{background:#2a2e3d;border:1px solid #454b60;border-radius:8px;padding:5px 6px;font-size:12.5px;line-height:1.25}
+.info dt{font-size:9.5px;letter-spacing:.05em;text-transform:uppercase;color:#d6d9e3;font-weight:700;margin-bottom:2px}
+.info dd{margin:0;color:#fff;font-weight:600;hyphens:auto}
+.code{font-size:12.5px}
+@media (max-width:375px){.info div{font-size:11.5px;padding:4px 5px}.info dt{font-size:9px}}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 </head>
 <body>
 
 <div class="wrap">
-
-  <nav class="tabs" role="tablist" aria-label="Secciones">
-    <a href="#rueda" role="tab" data-tab="rueda">Rueda</a>
-    <a href="#recorridos" role="tab" data-tab="recorridos">Recorridos</a>
-    <a href="#catalogo" role="tab" data-tab="catalogo">Catálogo</a>
-    <a href="#revision" role="tab" data-tab="revision">Revisión</a>
-  </nav>
 
   <section id="sec-rueda" class="sec">
     <div class="grid">
@@ -234,6 +228,12 @@ footer{margin-top:36px;font-size:13px;color:var(--dim);max-width:78ch}
     <div id="finds" class="finds"></div>
   </section>
 
+  <nav class="tabs" role="tablist" aria-label="Secciones">
+    <a href="#rueda" role="tab" data-tab="rueda">Rueda</a>
+    <a href="#recorridos" role="tab" data-tab="recorridos">Recorridos</a>
+    <a href="#catalogo" role="tab" data-tab="catalogo">Catálogo</a>
+    <a href="#revision" role="tab" data-tab="revision">Revisión</a>
+  </nav>
 </div>
 
 <script>
@@ -253,35 +253,35 @@ const UMBRALES=[0.5,1.5,2.5,3.25,4.25,5.75,7.5];
 const nivelDe=T=>{for(let i=0;i<UMBRALES.length;i++)if(T<=UMBRALES[i])return i+1;return 8;};
 
 const NIVELES=[
- {n:1,corto:'Mismas notas, solo cambia el ánimo',tension:'Nula',color:'#F870F8',nombre:'Rosa',   titulo:'Mismas notas',     oye:'Misma escala con otra tónica. Cambia el ánimo, no la armonía.',uso:'Blends largos, sin riesgo.'},
- {n:2,corto:'Una sola nota distinta',tension:'Mínima',color:'#F80000',nombre:'Rojo',   titulo:'Casi idénticas',   oye:'Una sola nota distinta y tónicas a una quinta.',uso:'Blends largos. Es la base del wheel.'},
- {n:3,corto:'Muy consonante',tension:'Baja',color:'#F8A030',nombre:'Naranja',titulo:'Muy consonantes',  oye:'Comparten 5 o 6 notas y las tónicas se llevan bien.',uso:'Blends medios o largos.'},
- {n:4,corto:'Se nota el color, sigue musical',tension:'Media',color:'#F8E330',nombre:'Amarillo',titulo:'Con color',       oye:'Se nota el cambio de color, pero sigue sonando musical.',uso:'Blends medios. Cuidá la melodía más expuesta.'},
- {n:5,corto:'Tensión moderada',tension:'Moderada',color:'#00E000',nombre:'Verde',  titulo:'Tensión moderada', oye:'Cambian 3 o 4 notas, o hay expectativa de resolución.',uso:'Blends cortos, o por capas con los graves aparte.'},
- {n:6,corto:'Tensión marcada',tension:'Marcada',color:'#00C0F8',nombre:'Aqua',titulo:'Tensión marcada',oye:'Cambian 4 o 5 notas, o las tónicas quedan muy pegadas.',uso:'Cortes, breakdowns e intros sin melodía.'},
- {n:7,corto:'Disonante',tension:'Alta',color:'#0050F8',nombre:'Azul',   titulo:'Disonante',        oye:'Pocas notas en común, o una raíz que choca con otro modo.',uso:'Corte seco, acapella o percusión sola.'},
- {n:8,corto:'Máxima disonancia',tension:'Máxima',color:'#9808F8',nombre:'Púrpura',titulo:'Máxima disonancia',oye:'Solo 2 notas en común y tónicas a un semitono o a un tritono.',uso:'Golpe de impacto o modulación deliberada.'}
+ {n:1,riesgo:'Cero',corto:'Mismas notas, solo cambia el ánimo',tension:'Nula',color:'#F870F8',nombre:'Rosa',   titulo:'Mismas notas',     oye:'Misma escala con otra tónica. Cambia el ánimo, no la armonía.',uso:'Blends largos, sin riesgo.'},
+ {n:2,riesgo:'Bajo',corto:'Una sola nota distinta',tension:'Mínima',color:'#F80000',nombre:'Rojo',   titulo:'Casi idénticas',   oye:'Una sola nota distinta y tónicas a una quinta.',uso:'Blends largos. Es la base del wheel.'},
+ {n:3,riesgo:'Bajo',corto:'Muy consonante',tension:'Baja',color:'#F8A030',nombre:'Naranja',titulo:'Muy consonantes',  oye:'Comparten 5 o 6 notas y las tónicas se llevan bien.',uso:'Blends medios o largos.'},
+ {n:4,riesgo:'Medio',corto:'Se nota el color, sigue musical',tension:'Media',color:'#F8E330',nombre:'Amarillo',titulo:'Con color',       oye:'Se nota el cambio de color, pero sigue sonando musical.',uso:'Blends medios. Cuidá la melodía más expuesta.'},
+ {n:5,riesgo:'Medio',corto:'Tensión moderada',tension:'Moderada',color:'#00E000',nombre:'Verde',  titulo:'Tensión moderada', oye:'Cambian 3 o 4 notas, o hay expectativa de resolución.',uso:'Blends cortos, o por capas con los graves aparte.'},
+ {n:6,riesgo:'Alto',corto:'Tensión marcada',tension:'Marcada',color:'#00C0F8',nombre:'Aqua',titulo:'Tensión marcada',oye:'Cambian 4 o 5 notas, o las tónicas quedan muy pegadas.',uso:'Cortes, breakdowns e intros sin melodía.'},
+ {n:7,riesgo:'Alto',corto:'Disonante',tension:'Alta',color:'#0050F8',nombre:'Azul',   titulo:'Disonante',        oye:'Pocas notas en común, o una raíz que choca con otro modo.',uso:'Corte seco, acapella o percusión sola.'},
+ {n:8,riesgo:'Máximo',corto:'Máxima disonancia',tension:'Máxima',color:'#9808F8',nombre:'Púrpura',titulo:'Máxima disonancia',oye:'Solo 2 notas en común y tónicas a un semitono o a un tritono.',uso:'Golpe de impacto o modulación deliberada.'}
 ];
 
 const FAM={e1:'diag',e11:'diag'};
 const REL={
- s1:{animo:'Muy natural',blend:'Largo',nombre:'Vecina por quinta',explica:'Las escalas difieren en una sola nota y las tónicas quedan a una quinta. Es la relación más cercana después de la relativa.',suena:'Muy natural, casi la misma escala.',uso:'Blends largos. Es el movimiento base del wheel: sumá para subir la energía, restá para bajarla.'},
- s2:{animo:'Suave, con color nuevo',blend:'Medio',nombre:'Tono entero, mismo modo',explica:'Cambian 2 de las 7 notas. Las tónicas quedan a un tono de distancia.',suena:'Suave, con un poco de color nuevo.',uso:'Blends medios. Sumar un tono es el Energy Boost de Mixed In Key: queda bien con un corte o un breakdown.'},
- s3:{animo:'Con color, algo tenso',blend:'Medio',nombre:'Tercera menor, mismo modo',explica:'Comparten 4 de 7 notas y las tónicas quedan a 3 semitonos. Las cuatro tónicas de la cadena forman un acorde de séptima disminuida, por eso la cadena cierra en 4 saltos.',suena:'Con color: un poco tenso, pero sigue sonando musical.',uso:'Blends medios. Cada salto sirve solo; si encadenás varios te alejás rápido del punto de partida.'},
- s4:{animo:'Cambio de color claro',blend:'Corto o con corte',nombre:'Tercera mayor, mismo modo',explica:'Comparten 3 de 7 notas y las tónicas quedan a 4 semitonos. Las tres tónicas de la cadena forman una triada aumentada, por eso cierra en 3 saltos.',suena:'Cambio de color claro, se nota el salto.',uso:'Blends cortos o con cortes. Evitá que quede sonando una melodía expuesta del track que sale.'},
- s5:{animo:'Salto evidente',blend:'En un break',nombre:'Semitono, mismo modo',explica:'Comparten 2 notas, pero todo el material se corre medio tono y el oído lo toma como una modulación clara.',suena:'Salto evidente: suena a modulación más que a mezcla.',uso:'Hacelo en un break o con percusión sola. Subir medio tono da un golpe de energía; bajarlo, un bajón.'},
- s6:{animo:'Quiebre fuerte',blend:'Corte seco',nombre:'Tritono, mismo modo',explica:'Las tónicas quedan a 6 semitonos. Comparten solo 2 notas, justo las dos que forman el tritono de ambas escalas.',suena:'El más lejano del mismo modo: quiebre fuerte.',uso:'Corte seco en peak hour, no un blend largo.'},
- e0:{animo:'Mismas notas, otro ánimo',blend:'Largo, sin riesgo',nombre:'Relativa',explica:'Las mismas 7 notas con otra tónica: cambia el ánimo, no la armonía.',suena:'Las mismas notas: la mezcla más natural, solo cambia el ánimo.',uso:'Blend largo sin riesgo. Pasá a mayor para aclarar el ánimo y a menor para oscurecerlo.'},
- diag:{animo:'Suave, cambia el color',blend:'Medio o largo',nombre:'Diagonal (±1 y cambio de modo)',explica:'Comparten 6 de 7 notas: la tonalidad de destino es la relativa de una de las dos vecinas de la de origen. Cambia el color sin tocar casi nada de la armonía.',suena:'Suave: cambia el color sin que casi se note.',uso:'Blends medios o largos. Es de los cambios de modo más suaves.'},
- e2:{animo:'Natural, aire modal',blend:'Medio',nombre:'Cuarta + cambio de modo',explica:'Comparten 5 notas. Vista desde la menor, la mayor es su IV (subdominante con terminación mayor, color dórico). Vista desde la mayor, la menor es su v.',suena:'Natural y abierto, con aire modal.',uso:'Blends medios. Sale bien en temas modales.'},
- e10:{animo:'Brusco pero reconocible',blend:'Con corte',nombre:'Semitono + modo, mayor arriba',explica:'Comparten 5 notas, pero las tónicas quedan a un semitono: la mayor es la napolitana (♭II) de la menor.',suena:'Brusco pero reconocible.',uso:'Mejor con un corte o con la melodía de uno de los tracks afuera.'},
- e3:{animo:'Misma raíz, otro color',blend:'Build-up al drop',nombre:'Paralela (misma tónica)',explica:'La tónica no se mueve y cambia el modo: de las 7 notas cambian 3 (la 3ª, la 6ª y la 7ª) y quedan 4 en común.',suena:'Misma raíz, otro color: el ánimo se abre o se cierra.',uso:'Clásico de build-up: del menor tenso al mayor que celebra el drop.'},
- e9:{animo:'Sorpresa, la raíz choca',blend:'Corte',nombre:'Tritono + cambio de modo',explica:'Las tónicas quedan a un tritono y cambia el modo. Comparten 4 notas, pero la raíz choca.',suena:'Sorpresa marcada: la raíz queda enfrentada.',uso:'Usala como corte, no como blend.'},
- e4:{animo:'Pide resolver',blend:'Con corte',nombre:'Dominante (V)',explica:'Vista desde la menor, la mayor es su dominante: su 3ª es la sensible de la menor armónica. Comparten 3 notas y el 7º grado natural de la menor choca con esa sensible.',suena:'Genera expectativa: suena a que va a resolver.',uso:'Con un corte claro. Ir hacia la dominante abre tensión; volver desde ella la resuelve.'},
- e8:{animo:'Duro, raíz pegada',blend:'Corte o sin armonía',nombre:'Semitono + modo, mayor abajo',explica:'Comparten 3 notas y las tónicas quedan a un semitono: la mayor se apoya en la sensible de la menor.',suena:'Duro: la raíz queda pegada, con otro modo.',uso:'Solo con un corte o con elementos sin armonía.'},
- e5:{animo:'Muy lejano, choca',blend:'Corte seco',nombre:'Tono entero + cambio de modo',explica:'Comparten solo 2 notas y las tónicas quedan a un tono.',suena:'Muy lejano: choca en casi toda la escala.',uso:'Corte seco o efecto buscado: no es un punto intermedio.'},
- e7:{animo:'Muy lejano, quiebre',blend:'Corte seco o intro',nombre:'Tercera mayor arriba + modo',explica:'Comparten solo 2 notas. La tónica de la mayor queda una tercera mayor por encima de la de la menor.',suena:'Muy lejano: se oye como un quiebre.',uso:'Corte seco, intro sin melodía o efecto buscado.'},
- e6:{animo:'Extraño, lejano',blend:'Corte o breakdown',nombre:'Opuesta + cambio de modo',explica:'La mayor tiene las mismas notas que la menor ubicada a un tritono de la de origen. Comparten 2 notas, aunque las tónicas quedan a una sexta mayor, que es un intervalo consonante.',suena:'Extraño más que áspero: lejano, pero sin choque de raíz.',uso:'Siempre con corte o breakdown.'}
+ s1:{animo:'Natural',blend:'Largo',nombre:'Vecina por quinta',explica:'Las escalas difieren en una sola nota y las tónicas quedan a una quinta. Es la relación más cercana después de la relativa.',suena:'Muy natural, casi la misma escala.',uso:'Blends largos. Es el movimiento base del wheel: sumá para subir la energía, restá para bajarla.'},
+ s2:{animo:'Suave',blend:'Medio',nombre:'Tono entero, mismo modo',explica:'Cambian 2 de las 7 notas. Las tónicas quedan a un tono de distancia.',suena:'Suave, con un poco de color nuevo.',uso:'Blends medios. Sumar un tono es el Energy Boost de Mixed In Key: queda bien con un corte o un breakdown.'},
+ s3:{animo:'Con color',blend:'Medio',nombre:'Tercera menor, mismo modo',explica:'Comparten 4 de 7 notas y las tónicas quedan a 3 semitonos. Las cuatro tónicas de la cadena forman un acorde de séptima disminuida, por eso la cadena cierra en 4 saltos.',suena:'Con color: un poco tenso, pero sigue sonando musical.',uso:'Blends medios. Cada salto sirve solo; si encadenás varios te alejás rápido del punto de partida.'},
+ s4:{animo:'Contraste',blend:'Corto',nombre:'Tercera mayor, mismo modo',explica:'Comparten 3 de 7 notas y las tónicas quedan a 4 semitonos. Las tres tónicas de la cadena forman una triada aumentada, por eso cierra en 3 saltos.',suena:'Cambio de color claro, se nota el salto.',uso:'Blends cortos o con cortes. Evitá que quede sonando una melodía expuesta del track que sale.'},
+ s5:{animo:'Modula',blend:'En break',nombre:'Semitono, mismo modo',explica:'Comparten 2 notas, pero todo el material se corre medio tono y el oído lo toma como una modulación clara.',suena:'Salto evidente: suena a modulación más que a mezcla.',uso:'Hacelo en un break o con percusión sola. Subir medio tono da un golpe de energía; bajarlo, un bajón.'},
+ s6:{animo:'Quiebre',blend:'Corte',nombre:'Tritono, mismo modo',explica:'Las tónicas quedan a 6 semitonos. Comparten solo 2 notas, justo las dos que forman el tritono de ambas escalas.',suena:'El más lejano del mismo modo: quiebre fuerte.',uso:'Corte seco en peak hour, no un blend largo.'},
+ e0:{animo:'Distinto',blend:'Largo',nombre:'Relativa',explica:'Las mismas 7 notas con otra tónica: cambia el ánimo, no la armonía.',suena:'Las mismas notas: la mezcla más natural, solo cambia el ánimo.',uso:'Blend largo sin riesgo. Pasá a mayor para aclarar el ánimo y a menor para oscurecerlo.'},
+ diag:{animo:'Suave',blend:'Largo',nombre:'Diagonal (±1 y cambio de modo)',explica:'Comparten 6 de 7 notas: la tonalidad de destino es la relativa de una de las dos vecinas de la de origen. Cambia el color sin tocar casi nada de la armonía.',suena:'Suave: cambia el color sin que casi se note.',uso:'Blends medios o largos. Es de los cambios de modo más suaves.'},
+ e2:{animo:'Modal',blend:'Medio',nombre:'Cuarta + cambio de modo',explica:'Comparten 5 notas. Vista desde la menor, la mayor es su IV (subdominante con terminación mayor, color dórico). Vista desde la mayor, la menor es su v.',suena:'Natural y abierto, con aire modal.',uso:'Blends medios. Sale bien en temas modales.'},
+ e10:{animo:'Brusco',blend:'Corte',nombre:'Semitono + modo, mayor arriba',explica:'Comparten 5 notas, pero las tónicas quedan a un semitono: la mayor es la napolitana (♭II) de la menor.',suena:'Brusco pero reconocible.',uso:'Mejor con un corte o con la melodía de uno de los tracks afuera.'},
+ e3:{animo:'Otro color',blend:'Build-up',nombre:'Paralela (misma tónica)',explica:'La tónica no se mueve y cambia el modo: de las 7 notas cambian 3 (la 3ª, la 6ª y la 7ª) y quedan 4 en común.',suena:'Misma raíz, otro color: el ánimo se abre o se cierra.',uso:'Clásico de build-up: del menor tenso al mayor que celebra el drop.'},
+ e9:{animo:'Sorpresa',blend:'Corte',nombre:'Tritono + cambio de modo',explica:'Las tónicas quedan a un tritono y cambia el modo. Comparten 4 notas, pero la raíz choca.',suena:'Sorpresa marcada: la raíz queda enfrentada.',uso:'Usala como corte, no como blend.'},
+ e4:{animo:'Suspenso',blend:'Corte',nombre:'Dominante (V)',explica:'Vista desde la menor, la mayor es su dominante: su 3ª es la sensible de la menor armónica. Comparten 3 notas y el 7º grado natural de la menor choca con esa sensible.',suena:'Genera expectativa: suena a que va a resolver.',uso:'Con un corte claro. Ir hacia la dominante abre tensión; volver desde ella la resuelve.'},
+ e8:{animo:'Duro',blend:'Corte',nombre:'Semitono + modo, mayor abajo',explica:'Comparten 3 notas y las tónicas quedan a un semitono: la mayor se apoya en la sensible de la menor.',suena:'Duro: la raíz queda pegada, con otro modo.',uso:'Solo con un corte o con elementos sin armonía.'},
+ e5:{animo:'Lejano',blend:'Corte',nombre:'Tono entero + cambio de modo',explica:'Comparten solo 2 notas y las tónicas quedan a un tono.',suena:'Muy lejano: choca en casi toda la escala.',uso:'Corte seco o efecto buscado: no es un punto intermedio.'},
+ e7:{animo:'Lejano',blend:'Corte',nombre:'Tercera mayor arriba + modo',explica:'Comparten solo 2 notas. La tónica de la mayor queda una tercera mayor por encima de la de la menor.',suena:'Muy lejano: se oye como un quiebre.',uso:'Corte seco, intro sin melodía o efecto buscado.'},
+ e6:{animo:'Extraño',blend:'Corte',nombre:'Opuesta + cambio de modo',explica:'La mayor tiene las mismas notas que la menor ubicada a un tritono de la de origen. Comparten 2 notas, aunque las tónicas quedan a una sexta mayor, que es un intervalo consonante.',suena:'Extraño más que áspero: lejano, pero sin choque de raíz.',uso:'Siempre con corte o breakdown.'}
 };
 /* nombres que ya tenías en el proyecto, para reconocerlos */
 const ALIAS={s1:['Wheel clásico (±1)'],s2:['Subir o bajar 1 tono, mismo modo'],s3:['Cadena de terceras menores'],s4:['Cadena de terceras mayores'],
@@ -486,7 +486,6 @@ function tecnica(){
 /* ---------- Tarjetas por color ---------- */
 const flecha=r=>r.energia>0?'↑':r.energia<0?'↓':'→';
 const pasoTxt=r=>r.d===0?'0':r.dist===6?'6':(r.d>0?'+':'−')+r.dist;
-const energiaTxt=r=>r.energia>0?'Sube energía':r.energia<0?'Baja energía':'Energía neutra';
 function lista(){
   const a=clave(st.origen), ds=destinos(a);
   let h='';
@@ -497,15 +496,14 @@ function lista(){
     for(const it of items){if(!fams.has(it.r.fam))fams.set(it.r.fam,[]);fams.get(it.r.fam).push(it);}
     let body='';
     for(const [fam,its] of fams){
-      its.sort((x,y)=>y.r.energia-x.r.energia||y.r.d-x.r.d);
+      its.sort((x,y)=>y.r.d-x.r.d);
       const R=REL[fam];
-      body+=`<div class="fam">${its.map(({k,r})=>{
-        const modo=r.sw?(a.l==='A'?'<span class="tag lum">☀ luminoso</span>':'<span class="tag osc">☾ oscuro</span>'):'';
-        return `<div class="mv"><span class="paso">${flecha(r)} ${pasoTxt(r)}</span>${codeChip(k,N.n)}
-          <span class="knm"><b>${k.nombre}</b>${modo}<small>${energiaTxt(r)}${r.sw?' · cambia de modo':''}</small></span></div>`;}).join('')}
-        <dl class="info"><div><dt>Tensión</dt><dd>${N.tension}</dd></div><div><dt>Ánimo</dt><dd>${esc(R.animo)}</dd></div><div><dt>Blend</dt><dd>${esc(R.blend)}</dd></div></dl></div>`;
+      body+=`<div class="fam">${its.map(({k,r})=>`<div class="mv"><span class="paso">${pasoTxt(r)}</span>
+          <span class="tono">${codeChip(k,N.n)}<b>${k.nombre}</b></span><span class="ene">${flecha(r)}</span></div>`).join('')}
+        <dl class="info"><div><dt>Tensión</dt><dd>${N.tension}</dd></div><div><dt>Ánimo</dt><dd>${esc(R.animo)}</dd></div><div><dt>Blend</dt><dd>${esc(R.blend)}</dd></div><div><dt>Riesgo</dt><dd>${N.riesgo}</dd></div></dl></div>`;
     }
-    h+=`<article class="lvcard" style="${lvVar(N.n)}"><div class="lvh"><span class="num"></span><div><b>${N.nombre}</b><br><span>${esc(N.corto)}</span></div></div><div class="pasos-h">Pasos</div>${body}</article>`;
+    h+=`<article class="lvcard" style="${lvVar(N.n)}"><div class="lvh"><span class="num"></span><p><b>${N.nombre}:</b> ${esc(N.corto)}</p></div>
+      <div class="mv cols"><span>Pasos</span><span>Tono</span><span>Energía</span></div>${body}</article>`;
   }
   $('#lista').innerHTML=`<div class="lvcards">${h}</div>`;
 }
@@ -607,7 +605,7 @@ document.addEventListener('click',e=>{
 });
 const wheel=$('#wheel');
 wheel.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){const g=e.target.closest('.cell');if(g){e.preventDefault();g.dispatchEvent(new MouseEvent('click',{bubbles:true}));}}});
-window.addEventListener('hashchange',()=>mostrar(location.hash.slice(1)));
+window.addEventListener('hashchange',()=>{mostrar(location.hash.slice(1));window.scrollTo(0,0);});
 mostrar(location.hash.slice(1)); render();
 })();
 </script>
