@@ -1,0 +1,616 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Rueda armónica</title>
+<meta name="theme-color" content="#0d0e13">
+<meta name="claude:viewport-fit-sides" content="cover">
+<meta name="claude:search" content="Rueda de Camelot interactiva para DJs. Elegís una tonalidad y ves a qué otras podés pasar, coloreadas de rosa a púrpura según la disonancia, como las marcas de rekordbox. Incluye transiciones fuera de la rueda (terceras, tritono, dominante, semitono), recorridos circulares, un catálogo sin repeticiones y una revisión de cada efecto. Mezcla armónica, harmonic mixing, Camelot wheel.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@500;700&family=Space+Grotesk:wght@500;700&display=swap">
+<style>
+/* Concepto: mesa de mezcla. Una rueda a la izquierda, la ficha de la transición a la derecha.
+   Las 8 marcas de intensidad de rekordbox son la única paleta con color; el resto es neutro. */
+:root{
+  --bg:#0d0e13; --panel:#151720; --panel2:#1d202b; --line:#292d3b;
+  --fg:#ffffff; --dim:#ffffff; --focus:#ffffff; --on-lv:#ffffff;
+  --l1:#F870F8; --l2:#F80000; --l3:#F8A030; --l4:#F8E330; --l5:#00E000; --l6:#00C0F8; --l7:#0050F8; --l8:#9808F8;
+  --on1:#ffffff; --on2:#ffffff; --on3:#ffffff; --on4:#ffffff; --on5:#ffffff; --on6:#ffffff; --on7:#ffffff; --on8:#ffffff;
+  --f-head:"Space Grotesk","Inter",system-ui,sans-serif;
+  --f-body:"Inter",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --f-mono:"JetBrains Mono",ui-monospace,"SF Mono",Menlo,monospace;
+  color-scheme:dark;
+}
+
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:15px/1.55 var(--f-body);-webkit-font-smoothing:antialiased}
+.wrap{max-width:1180px;margin:0 auto;padding-block:8px 56px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+h1,h2,h3{font-family:var(--f-head);line-height:1.15;margin:0;text-wrap:balance;letter-spacing:-.01em}
+h1{font-size:clamp(26px,4.2vw,38px)}
+h2{font-size:21px}
+h3{font-size:16px}
+p{margin:0}
+button{font:inherit;color:inherit;cursor:pointer}
+a{color:inherit}
+:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+.mono{font-family:var(--f-mono)}
+.dim{color:var(--dim)}
+.small{font-size:13px}
+.label{font-size:11px;letter-spacing:.09em;text-transform:uppercase;color:var(--dim);font-weight:600}
+
+header.top{display:flex;flex-wrap:wrap;gap:12px 28px;align-items:flex-end;justify-content:space-between;padding-bottom:16px}
+header.top p{max-width:56ch;color:var(--dim);margin-top:8px}
+.tabs{display:flex;gap:4px;border-bottom:1px solid var(--line);margin-bottom:22px;overflow-x:auto}
+.tabs a{padding:10px 14px;text-decoration:none;color:var(--dim);font-weight:500;border-bottom:2px solid transparent;white-space:nowrap}
+.tabs a[aria-selected="true"]{color:var(--fg);font-weight:700;border-bottom-color:var(--fg)}
+.sec{display:none}
+.sec.on{display:block}
+
+.lv{display:inline-flex;align-items:center;gap:7px;font-size:12px;font-weight:600;padding:3px 10px 3px 8px;border-radius:99px;background:var(--panel2);white-space:nowrap}
+.lv::before{content:"";width:10px;height:10px;border-radius:50%;background:var(--lc)}
+.code{display:inline-block;min-width:3.1em;text-align:center;padding:2px 7px;border-radius:6px;background:var(--lc);color:var(--lt,var(--on-lv));font:700 13px/1.5 var(--f-mono);text-shadow:0 0 3px rgba(0,0,0,.65),0 1px 2px rgba(0,0,0,.5)}
+
+/* ---- Rueda ---- */
+.grid{display:grid;gap:24px;grid-template-columns:minmax(0,1fr)}
+@media (min-width:980px){.grid{grid-template-columns:minmax(0,470px) minmax(0,1fr);align-items:start}}
+.col-wheel{display:grid;gap:14px;min-width:0}
+.how{font-size:13px;color:var(--dim)}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:8px;overflow:hidden;background:var(--panel)}
+.seg button{border:0;background:none;padding:6px 12px;font-size:13px;color:var(--dim)}
+.seg button[aria-pressed="true"]{background:var(--panel2);color:var(--fg);font-weight:600}
+.row{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center}
+svg.wheel{width:100%;height:auto;display:block;max-width:520px;margin-inline:auto}
+.cell{cursor:pointer;outline:none;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+.hint{font-size:14px;color:var(--dim)}
+.sechead{font:700 19px var(--f-head);display:flex;flex-wrap:wrap;gap:4px 12px;align-items:baseline;margin:0 0 12px}
+.sechead span{font:400 13px var(--f-body);color:var(--dim)}
+.bloque+.bloque{margin-top:28px}
+div.dest:hover{border-color:var(--line)}
+@media (min-width:980px){.col-wheel{position:sticky;top:12px}}
+.cell path{stroke:var(--bg);stroke-width:2;transition:opacity .15s}
+.cell text{fill:var(--lt,var(--on-lv));pointer-events:none;font-family:var(--f-mono);paint-order:stroke;stroke:rgba(0,0,0,.6);stroke-width:3px;stroke-linejoin:round}
+.cell .c{font-size:15px;font-weight:700}
+.cell .n{font-size:9.5px;font-weight:500}
+.cell.origin path{fill:var(--panel2)!important;stroke:var(--fg);stroke-width:3}
+.cell.origin text{fill:var(--fg);stroke:none}
+.cell.sel path{stroke:var(--fg);stroke-width:3.5}
+.cell.off path{opacity:.16}
+.cell.off text{fill:var(--dim);opacity:.5}
+.cell:focus-visible path{stroke:var(--fg);stroke-width:3.5}
+.cell:hover path{stroke:var(--fg);stroke-width:2.5}
+.peek{min-height:2.9em;font-size:14px;padding:10px 12px;border-radius:10px;background:var(--panel);border:1px solid var(--line)}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{display:inline-flex;align-items:center;gap:7px;border:1px solid var(--line);background:var(--panel);border-radius:99px;padding:4px 11px 4px 8px;font-size:12.5px}
+.chip::before{content:"";width:11px;height:11px;border-radius:50%;background:var(--lc)}
+.chip[aria-pressed="false"]{opacity:.45;text-decoration:line-through}
+.chip[aria-pressed="true"]{border-color:var(--dim)}
+select{font:inherit;background:var(--panel);color:var(--fg);border:1px solid var(--line);border-radius:8px;padding:6px 10px}
+
+.col-main{display:grid;gap:18px;min-width:0}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:18px}
+.det-head{display:grid;gap:6px;padding-left:14px;border-left:6px solid var(--lc)}
+.route{font:700 22px/1.25 var(--f-head);display:flex;flex-wrap:wrap;gap:4px 10px;align-items:baseline}
+.route .k{font-family:var(--f-mono);font-size:15px;color:var(--dim);font-weight:500}
+.route .arr{color:var(--dim)}
+.relname{font-size:17px;font-weight:600}
+.alias{font-size:13px;color:var(--dim)}
+.det-body{display:grid;gap:18px;margin-top:16px;grid-template-columns:minmax(0,1fr)}
+@media (min-width:640px){.det-body{grid-template-columns:200px minmax(0,1fr)}}
+.ringbox{display:grid;gap:6px;justify-items:center;align-content:start}
+.ringbox svg{width:100%;max-width:200px;height:auto}
+.ringleg{font-size:12px;color:var(--dim);text-align:center;line-height:1.4}
+dl.facts{display:grid;grid-template-columns:auto 1fr;gap:7px 14px;margin:0;font-size:14px;align-content:start}
+dl.facts dt{color:var(--dim);font-size:13px}
+dl.facts dd{margin:0;min-width:0}
+.txt{display:grid;gap:10px;margin-top:16px;max-width:68ch}
+.txt b{font-weight:600}
+.lvnote{display:flex;gap:10px;align-items:flex-start;padding:10px 12px;border-radius:10px;background:var(--panel2);font-size:13.5px}
+.lvnote::before{content:"";flex:none;width:10px;height:10px;margin-top:6px;border-radius:50%;background:var(--lc)}
+.dirnote{font-size:14px;padding:10px 12px;border-radius:10px;border:1px dashed var(--line)}
+.actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
+.btn{border:1px solid var(--line);background:var(--panel2);border-radius:9px;padding:7px 13px;font-size:13.5px;font-weight:500}
+.btn:hover{border-color:var(--dim)}
+.btn.main{background:var(--panel2);color:var(--fg);border-color:var(--fg);font-weight:600}
+.badge{font-size:12px;border:1px solid var(--line);border-radius:6px;padding:2px 8px;text-decoration:none;color:var(--dim)}
+
+.group{display:grid;gap:8px}
+.group+.group{margin-top:14px}
+.ghead{display:grid;gap:2px;padding-left:12px;border-left:6px solid var(--lc)}
+.ghead strong{font-family:var(--f-head);font-size:15px}
+.ghead span{font-size:13px;color:var(--dim)}
+.dests{display:grid;gap:8px;grid-template-columns:repeat(auto-fill,minmax(290px,1fr))}
+.dest{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:2px 10px;align-items:center;text-align:left;padding:8px 10px;border-radius:10px;border:1px solid var(--line);background:var(--panel)}
+.dest:hover{border-color:var(--dim)}
+.dest[aria-current="true"]{border-color:var(--fg);box-shadow:inset 0 0 0 1px var(--fg)}
+.dest .nm{font-size:13.5px;min-width:0;overflow-wrap:anywhere}
+.dest .nm small{display:block;color:var(--dim);font-size:12px}
+.dest .en{font-weight:700;font-size:13px;white-space:nowrap}
+.dest .sn,.dest .us{grid-column:1/-1;font-size:13.5px;line-height:1.45}
+.dest .us{color:var(--dim)}
+.dest .us b{color:var(--fg);font-weight:600}
+.big{font:700 21px/1.3 var(--f-head);margin:14px 0 0}
+
+/* ---- Recorridos / catálogo / revisión ---- */
+.intro{max-width:70ch;color:var(--dim);margin:6px 0 18px}
+.chains{display:grid;gap:16px;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr))}
+.seq{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:14px 0}
+.seq button{display:grid;gap:1px;justify-items:center;border:1px solid var(--line);border-radius:10px;padding:6px 10px;background:var(--panel2)}
+.seq button.first{border-color:var(--fg)}
+.seq .ar{color:var(--dim)}
+.tablewrap{overflow-x:auto;border:1px solid var(--line);border-radius:14px;background:var(--panel)}
+table{border-collapse:collapse;width:100%;font-size:14px;min-width:760px}
+th{font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--dim);text-align:left;padding:11px 14px;border-bottom:1px solid var(--line);font-weight:600}
+td{padding:11px 14px;border-bottom:1px solid var(--line);vertical-align:top}
+tr:last-child td{border-bottom:0}
+td .alias{display:block}
+.finds{display:grid;gap:12px}
+.find{display:grid;gap:8px}
+.find .cita{font-size:13.5px;color:var(--dim);font-style:italic}
+.find .l{font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--dim);font-weight:600}
+.vd{display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:600;padding:3px 10px;border-radius:6px;border:1px solid var(--fg)}
+.vd.ok{border-color:var(--line);color:var(--dim)}
+.vd.matiz{border-style:dashed}
+.vd.corregido{background:var(--panel2);color:var(--fg);border-width:2px}
+.rule{display:grid;gap:10px;max-width:72ch}
+.rule code{font-family:var(--f-mono);font-size:13px;background:var(--panel2);padding:2px 6px;border-radius:5px}
+.w{display:flex;flex-wrap:wrap;gap:6px}
+.w span{font:500 12.5px var(--f-mono);background:var(--panel2);padding:3px 8px;border-radius:6px}
+footer{margin-top:36px;font-size:13px;color:var(--dim);max-width:78ch}
+/* ---- Filtros y tarjetas por color ---- */
+.presets{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;padding:4px;border:1px solid var(--line);border-radius:12px;background:var(--panel)}
+.presets button{border:0;background:none;border-radius:9px;padding:8px 4px;display:grid;gap:5px;justify-items:center;font-size:12.5px;font-weight:600;letter-spacing:.04em;color:var(--dim);opacity:.7}
+.presets button[aria-pressed="true"]{background:var(--panel2);opacity:1;box-shadow:inset 0 0 0 1px var(--fg)}
+.presets .dots{display:flex;gap:3px;height:9px}
+.presets .dots i{width:9px;height:9px;border-radius:50%;background:var(--lc)}
+.lvcards{display:grid;gap:12px}
+.lvcard{background:var(--panel);border:1px solid var(--line);border-left:6px solid var(--lc);border-radius:14px;padding:12px 14px}
+.lvh{display:flex;align-items:center;gap:10px;margin-bottom:8px}
+.lvh .num{flex:none;width:28px;height:28px;border-radius:50%;background:var(--lc);display:grid;place-items:center;font:700 14px var(--f-mono);text-shadow:0 0 3px rgba(0,0,0,.7)}
+.lvh b{font:700 17px var(--f-head)}
+.lvh span{font-size:13px;color:var(--dim);opacity:.8}
+.fam+.fam{margin-top:10px;padding-top:10px;border-top:1px solid var(--line)}
+.mv{display:grid;grid-template-columns:3.4em auto minmax(0,1fr);gap:4px 10px;align-items:center;padding:5px 0}
+.mv .paso{font:700 17px var(--f-mono);white-space:nowrap}
+.mv .knm{font-size:14px;min-width:0}
+.mv .knm small{display:block;font-size:12px;opacity:.75}
+.tag{display:inline-block;font-size:11px;font-weight:600;letter-spacing:.04em;text-transform:uppercase;padding:1px 7px;border-radius:99px;border:1px solid var(--line);margin-left:6px;vertical-align:1px}
+.tag.lum{background:#f8e33022;border-color:#f8e33066}
+.tag.osc{background:#9808f822;border-color:#9808f866}
+.info{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin-top:8px}
+.info div{background:var(--panel2);border-radius:8px;padding:6px 8px;font-size:12.5px;line-height:1.3}
+.info dt{font-size:10px;letter-spacing:.08em;text-transform:uppercase;opacity:.65;font-weight:600;margin-bottom:2px}
+.info dd{margin:0}
+@media (max-width:340px){.info{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.info div:last-child{grid-column:1/-1}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+
+<div class="wrap">
+
+  <nav class="tabs" role="tablist" aria-label="Secciones">
+    <a href="#rueda" role="tab" data-tab="rueda">Rueda</a>
+    <a href="#recorridos" role="tab" data-tab="recorridos">Recorridos</a>
+    <a href="#catalogo" role="tab" data-tab="catalogo">Catálogo</a>
+    <a href="#revision" role="tab" data-tab="revision">Revisión</a>
+  </nav>
+
+  <section id="sec-rueda" class="sec">
+    <div class="grid">
+      <div class="col-wheel">
+        <div class="presets" role="group" aria-label="Nivel" id="presets"></div>
+        <svg id="wheel" class="wheel" viewBox="-200 -200 400 400" role="group" aria-label="Rueda de Camelot"></svg>
+        <p class="how">La rueda se lee como un reloj, con el 12 arriba. Cada paso horario sube una quinta y 5 pasos son un semitono. La letra A es menor (anillo interno) y la B es mayor (anillo externo).</p>
+      </div>
+      <div class="col-main">
+        <div id="lista"></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="sec-recorridos" class="sec">
+    <h2>Recorridos circulares</h2>
+    <p class="intro">Repetir un mismo salto te devuelve al punto de partida. Se calculan desde la tonalidad de origen que tengas elegida (<b id="rec-origen"></b>) y funcionan igual en el anillo mayor.</p>
+    <div id="chains" class="chains"></div>
+  </section>
+
+  <section id="sec-catalogo" class="sec">
+    <h2>Catálogo de relaciones</h2>
+    <p class="intro">Hay 18 relaciones posibles entre dos tonalidades. Cada una está acá una sola vez, con sus datos fijos y un ejemplo desde <b id="cat-origen"></b>. Las notas en común, el nivel y la distancia se calculan, no se escriben a mano. Tocá un ejemplo de la tabla para ver sus datos técnicos arriba.</p>
+    <div id="tecnica" class="card" style="margin-bottom:22px"></div>
+    <div class="tablewrap"><table id="tabla"></table></div>
+  </section>
+
+  <section id="sec-revision" class="sec">
+    <h2>Revisión de las transiciones</h2>
+    <p class="intro" id="rev-intro"></p>
+    <div class="card rule" id="criterio"></div>
+    <h3 style="margin:26px 0 10px">Tu tabla contra el cálculo</h3>
+    <p class="small dim" style="margin-bottom:10px" id="cmp-intro"></p>
+    <div class="tablewrap"><table id="cmp"></table></div>
+    <h3 style="margin:26px 0 10px">Punto por punto</h3>
+    <div class="row" style="margin-bottom:12px"><div class="seg" id="vfilter" role="group" aria-label="Filtrar por veredicto"></div></div>
+    <div id="finds" class="finds"></div>
+  </section>
+
+</div>
+
+<script>
+'use strict';
+/* ===== MODELO: cada dato vive una sola vez =====
+   - Las 24 tonalidades y sus escalas se calculan.
+   - Una relación (18 en total) se identifica por pasos + modo; todo lo demás se deriva.
+   - Los textos viven en REL (por familia) y NIVELES (por color), nunca por destino. */
+const mod=(a,n)=>((a%n)+n)%n;
+const NOMBRES={A:[null,'Abm','Ebm','Bbm','Fm','Cm','Gm','Dm','Am','Em','Bm','F#m','C#m'],
+               B:[null,'B','F#','Db','Ab','Eb','Bb','F','C','G','D','A','E']};
+const NOTAS=['C','C#','D','Eb','E','F','F#','G','G#','A','Bb','B'];
+const INTERVALOS=['unísono','2ª menor','2ª mayor','3ª menor','3ª mayor','4ª justa','tritono'];
+/* peso del intervalo entre tónicas (semitonos, 0 a 6) */
+const PESO_TONICA={0:0,1:3,2:1,3:.5,4:1,5:0,6:4};
+const UMBRALES=[0.5,1.5,2.5,3.25,4.25,5.75,7.5];
+const nivelDe=T=>{for(let i=0;i<UMBRALES.length;i++)if(T<=UMBRALES[i])return i+1;return 8;};
+
+const NIVELES=[
+ {n:1,corto:'Mismas notas, solo cambia el ánimo',tension:'Nula',color:'#F870F8',nombre:'Rosa',   titulo:'Mismas notas',     oye:'Misma escala con otra tónica. Cambia el ánimo, no la armonía.',uso:'Blends largos, sin riesgo.'},
+ {n:2,corto:'Una sola nota distinta',tension:'Mínima',color:'#F80000',nombre:'Rojo',   titulo:'Casi idénticas',   oye:'Una sola nota distinta y tónicas a una quinta.',uso:'Blends largos. Es la base del wheel.'},
+ {n:3,corto:'Muy consonante',tension:'Baja',color:'#F8A030',nombre:'Naranja',titulo:'Muy consonantes',  oye:'Comparten 5 o 6 notas y las tónicas se llevan bien.',uso:'Blends medios o largos.'},
+ {n:4,corto:'Se nota el color, sigue musical',tension:'Media',color:'#F8E330',nombre:'Amarillo',titulo:'Con color',       oye:'Se nota el cambio de color, pero sigue sonando musical.',uso:'Blends medios. Cuidá la melodía más expuesta.'},
+ {n:5,corto:'Tensión moderada',tension:'Moderada',color:'#00E000',nombre:'Verde',  titulo:'Tensión moderada', oye:'Cambian 3 o 4 notas, o hay expectativa de resolución.',uso:'Blends cortos, o por capas con los graves aparte.'},
+ {n:6,corto:'Tensión marcada',tension:'Marcada',color:'#00C0F8',nombre:'Aqua',titulo:'Tensión marcada',oye:'Cambian 4 o 5 notas, o las tónicas quedan muy pegadas.',uso:'Cortes, breakdowns e intros sin melodía.'},
+ {n:7,corto:'Disonante',tension:'Alta',color:'#0050F8',nombre:'Azul',   titulo:'Disonante',        oye:'Pocas notas en común, o una raíz que choca con otro modo.',uso:'Corte seco, acapella o percusión sola.'},
+ {n:8,corto:'Máxima disonancia',tension:'Máxima',color:'#9808F8',nombre:'Púrpura',titulo:'Máxima disonancia',oye:'Solo 2 notas en común y tónicas a un semitono o a un tritono.',uso:'Golpe de impacto o modulación deliberada.'}
+];
+
+const FAM={e1:'diag',e11:'diag'};
+const REL={
+ s1:{animo:'Muy natural',blend:'Largo',nombre:'Vecina por quinta',explica:'Las escalas difieren en una sola nota y las tónicas quedan a una quinta. Es la relación más cercana después de la relativa.',suena:'Muy natural, casi la misma escala.',uso:'Blends largos. Es el movimiento base del wheel: sumá para subir la energía, restá para bajarla.'},
+ s2:{animo:'Suave, con color nuevo',blend:'Medio',nombre:'Tono entero, mismo modo',explica:'Cambian 2 de las 7 notas. Las tónicas quedan a un tono de distancia.',suena:'Suave, con un poco de color nuevo.',uso:'Blends medios. Sumar un tono es el Energy Boost de Mixed In Key: queda bien con un corte o un breakdown.'},
+ s3:{animo:'Con color, algo tenso',blend:'Medio',nombre:'Tercera menor, mismo modo',explica:'Comparten 4 de 7 notas y las tónicas quedan a 3 semitonos. Las cuatro tónicas de la cadena forman un acorde de séptima disminuida, por eso la cadena cierra en 4 saltos.',suena:'Con color: un poco tenso, pero sigue sonando musical.',uso:'Blends medios. Cada salto sirve solo; si encadenás varios te alejás rápido del punto de partida.'},
+ s4:{animo:'Cambio de color claro',blend:'Corto o con corte',nombre:'Tercera mayor, mismo modo',explica:'Comparten 3 de 7 notas y las tónicas quedan a 4 semitonos. Las tres tónicas de la cadena forman una triada aumentada, por eso cierra en 3 saltos.',suena:'Cambio de color claro, se nota el salto.',uso:'Blends cortos o con cortes. Evitá que quede sonando una melodía expuesta del track que sale.'},
+ s5:{animo:'Salto evidente',blend:'En un break',nombre:'Semitono, mismo modo',explica:'Comparten 2 notas, pero todo el material se corre medio tono y el oído lo toma como una modulación clara.',suena:'Salto evidente: suena a modulación más que a mezcla.',uso:'Hacelo en un break o con percusión sola. Subir medio tono da un golpe de energía; bajarlo, un bajón.'},
+ s6:{animo:'Quiebre fuerte',blend:'Corte seco',nombre:'Tritono, mismo modo',explica:'Las tónicas quedan a 6 semitonos. Comparten solo 2 notas, justo las dos que forman el tritono de ambas escalas.',suena:'El más lejano del mismo modo: quiebre fuerte.',uso:'Corte seco en peak hour, no un blend largo.'},
+ e0:{animo:'Mismas notas, otro ánimo',blend:'Largo, sin riesgo',nombre:'Relativa',explica:'Las mismas 7 notas con otra tónica: cambia el ánimo, no la armonía.',suena:'Las mismas notas: la mezcla más natural, solo cambia el ánimo.',uso:'Blend largo sin riesgo. Pasá a mayor para aclarar el ánimo y a menor para oscurecerlo.'},
+ diag:{animo:'Suave, cambia el color',blend:'Medio o largo',nombre:'Diagonal (±1 y cambio de modo)',explica:'Comparten 6 de 7 notas: la tonalidad de destino es la relativa de una de las dos vecinas de la de origen. Cambia el color sin tocar casi nada de la armonía.',suena:'Suave: cambia el color sin que casi se note.',uso:'Blends medios o largos. Es de los cambios de modo más suaves.'},
+ e2:{animo:'Natural, aire modal',blend:'Medio',nombre:'Cuarta + cambio de modo',explica:'Comparten 5 notas. Vista desde la menor, la mayor es su IV (subdominante con terminación mayor, color dórico). Vista desde la mayor, la menor es su v.',suena:'Natural y abierto, con aire modal.',uso:'Blends medios. Sale bien en temas modales.'},
+ e10:{animo:'Brusco pero reconocible',blend:'Con corte',nombre:'Semitono + modo, mayor arriba',explica:'Comparten 5 notas, pero las tónicas quedan a un semitono: la mayor es la napolitana (♭II) de la menor.',suena:'Brusco pero reconocible.',uso:'Mejor con un corte o con la melodía de uno de los tracks afuera.'},
+ e3:{animo:'Misma raíz, otro color',blend:'Build-up al drop',nombre:'Paralela (misma tónica)',explica:'La tónica no se mueve y cambia el modo: de las 7 notas cambian 3 (la 3ª, la 6ª y la 7ª) y quedan 4 en común.',suena:'Misma raíz, otro color: el ánimo se abre o se cierra.',uso:'Clásico de build-up: del menor tenso al mayor que celebra el drop.'},
+ e9:{animo:'Sorpresa, la raíz choca',blend:'Corte',nombre:'Tritono + cambio de modo',explica:'Las tónicas quedan a un tritono y cambia el modo. Comparten 4 notas, pero la raíz choca.',suena:'Sorpresa marcada: la raíz queda enfrentada.',uso:'Usala como corte, no como blend.'},
+ e4:{animo:'Pide resolver',blend:'Con corte',nombre:'Dominante (V)',explica:'Vista desde la menor, la mayor es su dominante: su 3ª es la sensible de la menor armónica. Comparten 3 notas y el 7º grado natural de la menor choca con esa sensible.',suena:'Genera expectativa: suena a que va a resolver.',uso:'Con un corte claro. Ir hacia la dominante abre tensión; volver desde ella la resuelve.'},
+ e8:{animo:'Duro, raíz pegada',blend:'Corte o sin armonía',nombre:'Semitono + modo, mayor abajo',explica:'Comparten 3 notas y las tónicas quedan a un semitono: la mayor se apoya en la sensible de la menor.',suena:'Duro: la raíz queda pegada, con otro modo.',uso:'Solo con un corte o con elementos sin armonía.'},
+ e5:{animo:'Muy lejano, choca',blend:'Corte seco',nombre:'Tono entero + cambio de modo',explica:'Comparten solo 2 notas y las tónicas quedan a un tono.',suena:'Muy lejano: choca en casi toda la escala.',uso:'Corte seco o efecto buscado: no es un punto intermedio.'},
+ e7:{animo:'Muy lejano, quiebre',blend:'Corte seco o intro',nombre:'Tercera mayor arriba + modo',explica:'Comparten solo 2 notas. La tónica de la mayor queda una tercera mayor por encima de la de la menor.',suena:'Muy lejano: se oye como un quiebre.',uso:'Corte seco, intro sin melodía o efecto buscado.'},
+ e6:{animo:'Extraño, lejano',blend:'Corte o breakdown',nombre:'Opuesta + cambio de modo',explica:'La mayor tiene las mismas notas que la menor ubicada a un tritono de la de origen. Comparten 2 notas, aunque las tónicas quedan a una sexta mayor, que es un intervalo consonante.',suena:'Extraño más que áspero: lejano, pero sin choque de raíz.',uso:'Siempre con corte o breakdown.'}
+};
+/* nombres que ya tenías en el proyecto, para reconocerlos */
+const ALIAS={s1:['Wheel clásico (±1)'],s2:['Subir o bajar 1 tono, mismo modo'],s3:['Cadena de terceras menores'],s4:['Cadena de terceras mayores'],
+ s5:['Semitono mismo modo'],s6:['Salto de tritono'],e0:['0 saltos'],e1:['Quinta + cambio de modo'],e11:['Salto de tercera mayor'],
+ e3:['Cambio de modo paralelo'],e4:['Relación de dominante (V→i)'],e8:['Semitono + cambio de modo'],e5:['Tono entero + cambio de modo']};
+/* etiqueta de tensión que tenía tu tabla "Ayuda memoria" (5 niveles) */
+const TABLA_PROYECTO={s1:'Mínima',s2:'Baja',s3:'Media',s4:'Media',s5:'Alta',s6:'Máxima',e0:'Mínima',e1:'Baja',e11:'Media',e2:'Mínima',e10:'Alta',e3:'Mínima',e9:'Máxima',e4:'Mínima',e8:'Alta',e5:'Baja',e7:'Media',e6:'Media'};
+const RANGO_PROYECTO={Mínima:[1,2],Baja:[3,3],Media:[4,5],Alta:[6,7],Máxima:[8,8]};
+const CADENAS=[
+ {id:'m3',nombre:'Terceras menores',rel:'s3',paso:-3,saltos:4},
+ {id:'M3',nombre:'Terceras mayores',rel:'s4',paso:4,saltos:3}
+];
+
+const crearClave=(n,l)=>{const maj=mod(7*(n-8),12);return{n,l,code:n+l,nombre:NOMBRES[l][n],raiz:l==='B'?maj:mod(maj+9,12)};};
+const CLAVES=[];for(const l of['A','B'])for(let n=1;n<=12;n++)CLAVES.push(crearClave(n,l));
+const clave=c=>CLAVES.find(k=>k.code===c);
+const escala=k=>(k.l==='B'?[0,2,4,5,7,9,11]:[0,2,3,5,7,8,10]).map(i=>mod(k.raiz+i,12));
+
+function relacion(a,b){
+  const sw=a.l!==b.l, d=mod(b.n-a.n+5,12)-5;
+  const e=sw?(a.l==='A'?mod(b.n-a.n,12):mod(a.n-b.n,12)):null;
+  const id=sw?'e'+e:'s'+Math.abs(d), dist=Math.abs(d);
+  const tm=mod(b.raiz-a.raiz+5,12)-5, r=mod(b.raiz-a.raiz,12), ic=Math.min(r,12-r);
+  const ea=escala(a), eb=escala(b), sa=new Set(ea), sb=new Set(eb);
+  const comunes=ea.filter(x=>sb.has(x));
+  const T=(7-comunes.length)+PESO_TONICA[ic];
+  /* energía: convención Mixed In Key (horario sube). Excepción: semitono mismo modo, manda la altura */
+  let en=(d===0||dist===6)?0:Math.sign(d); if(id==='s5')en=-en;
+  return{id,fam:FAM[id]||id,sw,d,dist,tm,ic,comunes,
+    soloOrigen:ea.filter(x=>!sb.has(x)),soloDestino:eb.filter(x=>!sa.has(x)),
+    T,nivel:nivelDe(T),energia:en};
+}
+const nombreInterv=tm=>INTERVALOS[Math.abs(tm)];
+
+/* ===== REVISIÓN ===== */
+const HALLAZGOS=[
+ {id:'F1',v:'corregido',t:'Cadena de terceras menores',cita:'"Ninguna comparte escala con la anterior" y "tensión creciente".',
+  hall:'Cada salto comparte 4 de 7 notas (Am–Cm, Cm–Ebm, Ebm–F#m, F#m–Am). Lo que las cuatro tienen en común es que sus tónicas forman un acorde de séptima disminuida, no una escala. Tampoco crece la tensión salto a salto: cada uno es verde. La distancia sí crece al acumular, porque con dos saltos llegás al tritono, que comparte 2 notas.',
+  app:'Verde por salto. Texto reescrito en la relación "Tercera menor, mismo modo".'},
+ {id:'F2',v:'corregido',t:'Cadena de terceras mayores',cita:'"Dos tonalidades completamente ajenas a la escala original".',
+  hall:'Comparten 3 de 7 notas (Am con C#m y con Fm). Están lejos pero no son ajenas.',
+  app:'Aqua.'},
+ {id:'F3',v:'matiz',t:'Cambio de modo paralelo (Am a A)',cita:'Tabla: "Totalmente natural, no hay fricción — misma raíz" (tensión Mínima).',
+  hall:'Es cierto que la tónica no se mueve y que el ánimo se abre. Pero cambian 3 notas (C, F y G pasan a C#, F# y G#) y quedan 4 en común, lo mismo que a 3 pasos del mismo modo, que tu tabla marca como Media.',
+  app:'Amarillo.'},
+ {id:'F4',v:'corregido',t:'Dominante (E mayor a Am)',cita:'Tabla: 12A→4B "Muy natural, la relación más consonante del wheel".',
+  hall:'El dato armónico es correcto: E mayor es el V de La menor y su G# es la sensible. Pero Am natural y E mayor comparten solo 3 notas (A, B, E), y el G de Am choca con ese G#. La expectativa de resolución existe; la tensión mínima no.',
+  app:'Verde. La ficha avisa si vas hacia la dominante (queda en suspenso) o venís de ella (resuelve).'},
+ {id:'F5',v:'corregido',t:'Semitono + cambio de modo (Am a Ab)',cita:'"El oído no note el salto de distancia armónica".',
+  hall:'Comparten 3 notas y las tónicas quedan a medio tono: es de las combinaciones más duras. Solo pasa inadvertida con un corte o con elementos sin armonía.',
+  app:'Azul.'},
+ {id:'F6',v:'corregido',t:'Tono entero + cambio de modo (Am a B)',cita:'"Un punto intermedio de tensión"; tabla: Baja.',
+  hall:'Comparten 2 notas (B y E), igual que el tritono del mismo modo. No es intermedio: es de las más lejanas. Es la diferencia más grande con tu tabla.',
+  app:'Azul.'},
+ {id:'F7',v:'corregido',t:'Tritono, mismo modo',cita:'"Mismo modo, ninguna nota en común".',
+  hall:'Comparten 2 notas: las dos que forman el tritono de ambas escalas (B y F entre Am y Ebm). El resto es correcto: 6 pasos son un tritono y el impacto es el máximo.',
+  app:'Púrpura.'},
+ {id:'F8',v:'ok',t:'Quinta + cambio de modo (Am a G)',cita:'"De las combinaciones de cambio de modo más suaves que existen".',
+  hall:'Correcto: 6 notas en común. Una aclaración: la "quinta" es el paso en la rueda, porque las tónicas quedan a un tono (A a G).',
+  app:'Naranja. Queda como "Diagonal".'},
+ {id:'F9',v:'ok',t:'Tercera mayor (Am a F)',cita:'"F forma parte de la armonía diatónica de Am".',
+  hall:'Correcto: F es el VI de Am y comparten 6 notas. Es la otra diagonal (−1), de la misma familia que Am a G.',
+  app:'Naranja. Queda como "Diagonal".'},
+ {id:'F10',v:'matiz',t:'Tono entero, mismo modo (Am a Bm)',cita:'"La que casi nadie usa… ni los softwares lo detectan como compatible".',
+  hall:'Comparten 5 notas y suena natural. Pero Mixed In Key documenta el +2 como su Energy Boost, así que sí se usa. Lo de los softwares depende de cada uno y no lo pude verificar en rekordbox.',
+  app:'Amarillo.'},
+ {id:'F11',v:'corregido',t:'Tabla "Ayuda memoria": filas con cambio de modo',cita:'La tensión de esas filas sigue solo el intervalo entre tónicas.',
+  hall:'Una regla que ignora cuántas notas comparten las escalas deja, por ejemplo, 12A→4B en "Mínima" con 3 notas en común. La regla nueva suma las notas que cambian y el peso del intervalo entre tónicas, y vale igual para las 18 relaciones.',
+  app:'Un solo criterio para todo. Ver la comparación más abajo.'},
+ {id:'F12',v:'matiz',t:'Flechas "sube" y "baja"',cita:'Tabla: sentido horario = sube.',
+  hall:'Es la convención de Mixed In Key (+1 y +2 suben, −5 es técnica avanzada), no algo que se deduzca de las notas. En el semitono del mismo modo contradice a la altura: 5 pasos horarios bajan medio tono.',
+  app:'Se muestra como convención. En el semitono mismo modo manda la altura de la tónica.'},
+ {id:'F13',v:'ok',t:'Cierre de las cadenas',cita:'8A→5A→2A→11A→8A y 8A→12A→4A→8A (también en mayores).',
+  hall:'Verificado con las tónicas reales: 3 o 4 semitonos por salto y cierran en 12. Las versiones mayores (8B→5B→2B→11B y 11B→3B→7B→11B) también.',
+  app:'Las cadenas se calculan desde la tonalidad que elijas, en cualquier anillo.'},
+ {id:'F14',v:'ok',t:'Equivalencias de la página original',cita:'"1 paso = 1 quinta · 5 pasos = 1 semitono".',
+  hall:'Correcto: 5 × 7 = 35 semitonos, que son 11 módulo 12, o sea medio tono hacia abajo.',app:'Se usa tal cual.'},
+ {id:'F15',v:'matiz',t:'Los dos archivos del proyecto',cita:'transiciones_extra_camelot.html',
+  hall:'Repite las seis primeras tarjetas después de las cuatro nuevas, y el título dice "Seis" para diez relaciones.',
+  app:'Una sola copia de cada una, y las diez más las de la tabla viven en el catálogo.'}
+];
+
+if(typeof module!=='undefined')module.exports={mod,NOMBRES,NOTAS,NIVELES,REL,FAM,ALIAS,CLAVES,clave,escala,relacion,CADENAS,TABLA_PROYECTO,RANGO_PROYECTO,HALLAZGOS,PESO_TONICA,UMBRALES,nivelDe,nombreInterv};
+
+</script>
+<script>
+(function(){
+'use strict';
+const $=(s,r=document)=>r.querySelector(s);
+const $$=(s,r=document)=>[...r.querySelectorAll(s)];
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const TODOS=[1,2,3,4,5,6,7,8];
+const PRESETS=[['seguro','Seguro',[1,2,3]],['medios','Medios',[4,5]],['avanzado','Avanzado',[6,7,8]],['todos','Todos',TODOS]];
+const st={origen:'8A',dest:'12B',modo:'destino',preset:'seguro',vis:new Set([1,2,3]),vf:'todos'};
+try{const o=localStorage.getItem('rueda-origen');if(o&&clave(o))st.origen=o;}catch(e){}
+if(st.origen==='12B')st.dest='8A';
+
+const tonica=k=>k.nombre.replace(/m$/,'');
+const lvVar=n=>`--lc:var(--l${n});--lt:var(--on${n})`;
+const lvChip=n=>`<span class="lv" style="${lvVar(n)}">${n} · ${NIVELES[n-1].nombre}</span>`;
+const codeChip=(k,n)=>`<span class="code" style="${lvVar(n)}">${k.code}</span>`;
+const pasos=n=>`${n} paso${n===1?'':'s'}`;
+const plural=(n,s,p)=>n===1?s:p;
+function destinos(a){return CLAVES.filter(k=>k!==a).map(k=>({k,r:relacion(a,k)}));}
+function movimiento(r){
+  if(r.sw&&r.d===0)return 'mismo número, cambia la letra';
+  if(r.dist===6)return `6 pasos (casillero opuesto)${r.sw?' y cambia la letra':', misma letra'}`;
+  const sentido=r.d>0?'↻ horario':'↺ antihorario';
+  return `${pasos(r.dist)} ${sentido}${r.sw?' y cambia la letra':', misma letra'}`;
+}
+function textoTonica(a,b,r){
+  const t=`${tonica(a)} → ${tonica(b)}: `, m=Math.abs(r.tm);
+  if(r.tm===0)return t+'misma tónica';
+  if(m===6)return t+'a 6 semitonos (tritono)';
+  return t+`${r.tm>0?'sube':'baja'} ${m} semitono${m===1?'':'s'} (${nombreInterv(r.tm)})`;
+}
+function textoEnergia(r){
+  return r.energia>0?'↑ sube':r.energia<0?'↓ baja':'→ neutra';
+}
+
+/* ---------- Rueda ---------- */
+const polar=(r,a)=>{const t=a*Math.PI/180;return[(r*Math.sin(t)).toFixed(2),(-r*Math.cos(t)).toFixed(2)];};
+function sector(r1,r2,a1,a2){
+  const[x1,y1]=polar(r2,a1),[x2,y2]=polar(r2,a2),[x3,y3]=polar(r1,a2),[x4,y4]=polar(r1,a1);
+  return `M${x1} ${y1}A${r2} ${r2} 0 0 1 ${x2} ${y2}L${x3} ${y3}A${r1} ${r1} 0 0 0 ${x4} ${y4}Z`;
+}
+function dibujarRueda(){
+  const o=clave(st.origen), mapa=new Map(destinos(o).map(x=>[x.k.code,x.r]));
+  let s='';
+  for(const k of CLAVES){
+    const c=(k.n%12)*30, [r1,r2]=k.l==='B'?[134,192]:[66,130], r=mapa.get(k.code);
+    const [tx,ty]=polar((r1+r2)/2,c);
+    const cls=['cell']; let fill='var(--panel2)', label=`${k.code} ${k.nombre}`;
+    if(k===o){cls.push('origin');label+=', origen';}
+    else{ fill=`var(--l${r.nivel})`; label+=`, ${REL[r.fam].nombre}, nivel ${r.nivel} ${NIVELES[r.nivel-1].nombre}`; if(!st.vis.has(r.nivel))cls.push('off'); }
+    s+=`<g class="${cls.join(' ')}"${r?` style="--lt:var(--on${r.nivel})"`:''} data-code="${k.code}" tabindex="0" role="button" aria-label="${esc(label)}">
+      <path d="${sector(r1,r2,c-14.3,c+14.3)}" style="fill:${fill}"/>
+      <text class="c" x="${tx}" y="${(+ty-1).toFixed(2)}" text-anchor="middle">${k.code}</text>
+      <text class="n" x="${tx}" y="${(+ty+11).toFixed(2)}" text-anchor="middle">${k.nombre}</text></g>`;
+  }
+  s+=`<text x="0" y="-4" text-anchor="middle" style="font:700 40px var(--f-mono);fill:var(--fg)">${o.code}</text>
+      <text x="0" y="22" text-anchor="middle" style="font:500 18px var(--f-head);fill:var(--fg)">${o.nombre}</text>
+      <text x="0" y="42" text-anchor="middle" style="font:600 9px var(--f-body);letter-spacing:.14em;fill:var(--dim)">ORIGEN</text>`;
+  $('#wheel').innerHTML=s;
+}
+function sens(a,r){
+  const e=r.energia>0?'↑ Sube la energía':r.energia<0?'↓ Baja la energía':'→ Mantiene la energía';
+  const corto=r.energia>0?'↑ Sube':r.energia<0?'↓ Baja':'→ Neutra';
+  const m=r.sw?(a.l==='A'?'ánimo más luminoso':'ánimo más oscuro'):'';
+  return{e,corto,m};
+}
+
+/* ---------- Filtros ---------- */
+function dibujarLeyenda(){
+  $('#presets').innerHTML=PRESETS.map(([id,txt,nv])=>`<button type="button" data-preset="${id}" aria-pressed="${st.preset===id}">
+    <span class="dots">${id==='todos'?'':nv.map(n=>`<i style="${lvVar(n)}"></i>`).join('')}</span>${txt.toUpperCase()}</button>`).join('');
+}
+
+/* ---------- Pitch-class ring ---------- */
+function anillo(a,b,r){
+  const ea=new Set(escala(a)), eb=new Set(escala(b)); let s='';
+  for(let pc=0;pc<12;pc++){
+    const ang=pc*30,[x,y]=polar(58,ang),[lx,ly]=polar(78,ang),A=ea.has(pc),B=eb.has(pc);
+    let m;
+    if(A&&B)m=`<circle cx="${x}" cy="${y}" r="9" style="fill:var(--l${r.nivel})"/>`;
+    else if(A)m=`<circle cx="${x}" cy="${y}" r="5" style="fill:var(--fg)"/>`;
+    else if(B)m=`<circle cx="${x}" cy="${y}" r="5" style="fill:none;stroke:var(--fg);stroke-width:2"/>`;
+    else m=`<circle cx="${x}" cy="${y}" r="2" style="fill:var(--line)"/>`;
+    s+=m+`<text x="${lx}" y="${(+ly+3).toFixed(2)}" text-anchor="middle" style="font:${A&&B?700:500} 9.5px var(--f-mono);fill:${A||B?'var(--fg)':'var(--dim)'}">${NOTAS[pc]}</text>`;
+  }
+  return `<svg viewBox="-92 -92 184 184" role="img" aria-label="Notas en común: ${r.comunes.map(i=>NOTAS[i]).join(', ')}">${s}</svg>`;
+}
+
+/* ---------- Detalle ---------- */
+function notaDireccion(a,b,r){
+  if(r.id==='e4')return a.l==='A'
+    ?'Vas hacia la dominante: la mezcla queda abierta y pide resolver. Si querés cerrar, el camino de vuelta (V→i) la resuelve.'
+    :'Estás resolviendo la dominante hacia su menor (V→i): la expectativa se cumple.';
+  return '';
+}
+function tecnica(){
+  const a=clave(st.origen), b=clave(st.dest), box=$('#tecnica');
+  if(a===b){box.innerHTML='';return;}
+  const r=relacion(a,b), R=REL[r.fam], animo=r.sw?(a.l==='A'?'↑ más luminoso (menor → mayor)':'↓ más oscuro (mayor → menor)'):'sin cambio de modo';
+  box.innerHTML=`<div class="label" style="margin-bottom:10px">Datos técnicos de la transición elegida</div>
+   <div class="det-head" style="${lvVar(r.nivel)}">
+     <div class="route"><span>${a.code}</span><span class="k">${a.nombre}</span><span class="arr">→</span><span>${b.code}</span><span class="k">${b.nombre}</span></div>
+     <div class="relname">${esc(R.nombre)}</div><div>${lvChip(r.nivel)}</div></div>
+   <div class="det-body">
+     <div class="ringbox">${anillo(a,b,r)}<div class="ringleg"><b>●</b> en ambas · <b>●</b> solo ${a.nombre} · <b>○</b> solo ${b.nombre}</div></div>
+     <dl class="facts">
+       <dt>Notas en común</dt><dd><b>${r.comunes.length} de 7</b> <span class="dim">(${r.comunes.map(i=>NOTAS[i]).join(', ')})</span></dd>
+       <dt>En la rueda</dt><dd>${movimiento(r)}</dd>
+       <dt>Tónicas</dt><dd>${textoTonica(a,b,r)}</dd>
+       <dt>Ánimo</dt><dd>${animo}</dd>
+       <dt>Energía</dt><dd>${textoEnergia(r)} <span class="dim small">(convención de Mixed In Key)</span></dd>
+       <dt>Disonancia</dt><dd class="mono">(7 − ${r.comunes.length}) + ${PESO_TONICA[r.ic]} = ${r.T}</dd>
+     </dl></div>
+   <div class="txt"><p>${esc(R.explica)}</p></div>`;
+}
+
+/* ---------- Tarjetas por color ---------- */
+const flecha=r=>r.energia>0?'↑':r.energia<0?'↓':'→';
+const pasoTxt=r=>r.d===0?'0':r.dist===6?'6':(r.d>0?'+':'−')+r.dist;
+const energiaTxt=r=>r.energia>0?'Sube energía':r.energia<0?'Baja energía':'Energía neutra';
+function lista(){
+  const a=clave(st.origen), ds=destinos(a);
+  let h='';
+  for(const N of NIVELES){
+    if(!st.vis.has(N.n))continue;
+    const items=ds.filter(x=>x.r.nivel===N.n); if(!items.length)continue;
+    const fams=new Map();
+    for(const it of items){if(!fams.has(it.r.fam))fams.set(it.r.fam,[]);fams.get(it.r.fam).push(it);}
+    let body='';
+    for(const [fam,its] of fams){
+      its.sort((x,y)=>y.r.energia-x.r.energia||y.r.d-x.r.d);
+      const R=REL[fam];
+      body+=`<div class="fam">${its.map(({k,r})=>{
+        const modo=r.sw?(a.l==='A'?'<span class="tag lum">☀ luminoso</span>':'<span class="tag osc">☾ oscuro</span>'):'';
+        return `<div class="mv"><span class="paso">${flecha(r)} ${pasoTxt(r)}</span>${codeChip(k,N.n)}
+          <span class="knm"><b>${k.nombre}</b>${modo}<small>${energiaTxt(r)}${r.sw?' · cambia de modo':''}</small></span></div>`;}).join('')}
+        <dl class="info"><div><dt>Tensión</dt><dd>${N.tension}</dd></div><div><dt>Ánimo</dt><dd>${esc(R.animo)}</dd></div><div><dt>Blend</dt><dd>${esc(R.blend)}</dd></div></dl></div>`;
+    }
+    h+=`<article class="lvcard" style="${lvVar(N.n)}"><div class="lvh"><span class="num">${N.n}</span><div><b>${N.nombre}</b><br><span>${esc(N.corto)}</span></div></div>${body}</article>`;
+  }
+  $('#lista').innerHTML=`<div class="lvcards">${h}</div>`;
+}
+
+/* ---------- Recorridos ---------- */
+function recorridos(){
+  const a=clave(st.origen); $('#rec-origen').textContent=`${a.code} ${a.nombre}`;
+  $('#chains').innerHTML=CADENAS.map(ch=>{
+    const seq=[];for(let i=0;i<=ch.saltos;i++)seq.push(clave(mod(a.n-1+i*ch.paso,12)+1+a.l));
+    const r=relacion(seq[0],seq[1]), R=REL[ch.rel];
+    const btns=seq.map((k,i)=>`${i?'<span class="ar">→</span>':''}<button type="button" class="${i===0?'first':''}" data-ir="${k.code}" data-next="${seq[Math.min(i+1,seq.length-1)].code}"><span class="code" style="${lvVar(r.nivel)}">${k.code}</span><span class="small">${k.nombre}</span></button>`).join('');
+    return `<div class="card"><h3>Cadena de ${ch.nombre.toLowerCase()}</h3>
+      <div class="seq">${btns}</div>
+      <div class="row">${lvChip(r.nivel)}<span class="small dim">${r.comunes.length} de 7 notas en común por salto · ${ch.saltos} saltos para cerrar</span></div>
+      <div class="txt" style="margin-top:12px"><p>${esc(R.explica)}</p><p><b>Cómo usarla.</b> ${esc(R.uso)}</p></div></div>`;
+  }).join('');
+}
+
+/* ---------- Catálogo ---------- */
+function filasCatalogo(){
+  const porFam=new Map();
+  for(const id of Object.keys(TABLA_PROYECTO)){
+    const fam=FAM[id]||id; if(!porFam.has(fam))porFam.set(fam,[]); porFam.get(fam).push(id);}
+  return [...porFam.entries()];
+}
+function catalogo(){
+  const a=clave(st.origen); $('#cat-origen').textContent=`${a.code} ${a.nombre}`;
+  const ds=destinos(a), filas=filasCatalogo().map(([fam,ids])=>{
+    const dd=ds.filter(x=>ids.includes(x.r.id)); return{fam,ids,dd,r:dd[0].r};});
+  filas.sort((x,y)=>x.r.nivel-y.r.nivel||x.r.T-y.r.T);
+  $('#tabla').innerHTML=`<thead><tr><th>Nivel</th><th>Relación</th><th>Movimiento en la rueda</th><th>Notas</th><th>Tónicas</th><th>Desde ${a.code}</th></tr></thead><tbody>`+
+   filas.map(f=>{
+     const alias=f.ids.flatMap(i=>ALIAS[i]||[]);
+     const sg=id=>{const e=+id.slice(1);return e>6?e-12:e;}, fmt=n=>(n>0?'+':'')+n;
+     const movTxt=!f.r.sw?`${f.r.dist} pasos, misma letra`:f.ids[0]==='e0'?'0 pasos, cambia la letra':`A→B: ${f.ids.map(i=>fmt(sg(i))).join(' o ')} pasos`;
+     return `<tr><td>${lvChip(f.r.nivel)}</td>
+      <td><b>${esc(REL[f.fam].nombre)}</b>${alias.length?`<span class="alias">${alias.map(esc).join(' · ')}</span>`:''}</td>
+      <td>${movTxt}</td><td class="mono">${f.r.comunes.length}/7</td>
+      <td>${nombreInterv(f.r.tm)}</td>
+      <td><div class="chips">${f.dd.map(x=>`<button type="button" class="dest" style="${lvVar(x.r.nivel)};padding:4px 8px;display:inline-flex;gap:6px" data-ver="${x.k.code}">${codeChip(x.k,x.r.nivel)}<span class="small">${x.k.nombre}</span></button>`).join('')}</div></td></tr>`;}).join('')+'</tbody>';
+}
+
+/* ---------- Revisión ---------- */
+const VERD={corregido:['✗','Corregido'],matiz:['~','Con matices'],ok:['✓','Correcto']};
+function revision(){
+  const n={ok:0,matiz:0,corregido:0};HALLAZGOS.forEach(h=>n[h.v]++);
+  $('#rev-intro').textContent=`Revisé ${HALLAZGOS.length} afirmaciones de tus dos archivos y de la tabla "Ayuda memoria" contra las escalas reales de cada tonalidad: ${n.ok} son correctas, ${n.matiz} tienen matices y ${n.corregido} no se sostenían tal como estaban escritas. Los datos de la app ya incluyen las correcciones.`;
+  $('#criterio').innerHTML=`<h3>Cómo se calcula el nivel</h3>
+    <p>Para cada par de tonalidades se cuentan las notas que comparten sus escalas (hay un máximo de 7) y se mira el intervalo entre sus tónicas. La disonancia es:</p>
+    <p><code>(7 − notas en común) + peso del intervalo entre tónicas</code></p>
+    <div class="w">${Object.entries(PESO_TONICA).map(([i,p])=>`<span>${['unísono','semitono','tono','3ª menor','3ª mayor','4ª/5ª','tritono'][i]} = ${p}</span>`).join('')}</div>
+    <div class="w">${NIVELES.map((N,i)=>`<span style="border-left:8px solid var(--l${N.n})">${N.n} ${N.nombre} ${i===0?'≤ 0,5':i<7?'≤ '+String(UMBRALES[i]).replace('.',','):'> 7,5'}</span>`).join('')}</div>
+    <p class="small dim">Es un criterio propio y simple. Sirve para ordenar y comparar, no para decidir: el oído, el género y lo que suena en cada track pesan más. Lo que sí es objetivo es el conteo de notas en común, y de ahí salen casi todas las correcciones.</p>`;
+  /* comparación */
+  const rows=Object.keys(TABLA_PROYECTO).map(id=>{
+    const a=clave('8A'); const dest=CLAVES.find(k=>k!==a&&relacion(a,k).id===id); const r=relacion(a,dest);
+    const [lo,hi]=RANGO_PROYECTO[TABLA_PROYECTO[id]]; const gap=r.nivel<lo?lo-r.nivel:r.nivel>hi?r.nivel-hi:0;
+    return{id,r,gap,tag:TABLA_PROYECTO[id]};}).sort((x,y)=>y.gap-x.gap||x.r.nivel-y.r.nivel);
+  const g1=rows.filter(x=>x.gap>=1).length,g2=rows.filter(x=>x.gap>=2).length;
+  $('#cmp-intro').textContent=`Tu tabla tenía 5 etiquetas de tensión; la app usa 8 niveles, así que comparo por rango (Mínima = 1–2, Baja = 3, Media = 4–5, Alta = 6–7, Máxima = 8). ${g1} de 18 relaciones caen fuera de ese rango y ${g2} difieren en 2 niveles o más. Arriba van las más distintas.`;
+  $('#cmp').innerHTML=`<thead><tr><th>Relación</th><th>Notas</th><th>Tu tabla</th><th>Ahora</th><th>Diferencia</th></tr></thead><tbody>`+
+   rows.map(x=>`<tr><td><b>${esc(REL[x.r.fam].nombre)}</b>${ALIAS[x.id]?`<span class="alias">${esc(ALIAS[x.id][0])}</span>`:''}</td>
+    <td class="mono">${x.r.comunes.length}/7</td><td>${x.tag}</td><td>${lvChip(x.r.nivel)}</td>
+    <td>${x.gap===0?'<span class="dim">coincide</span>':`<b>${x.gap} nivel${x.gap>1?'es':''}</b> más ${x.r.nivel>RANGO_PROYECTO[x.tag][1]?'disonante':'consonante'}`}</td></tr>`).join('')+'</tbody>';
+  /* hallazgos */
+  const vf=['todos','corregido','matiz','ok'];
+  $('#vfilter').innerHTML=vf.map(v=>`<button type="button" data-vf="${v}" aria-pressed="${st.vf===v}">${v==='todos'?'Todos ('+HALLAZGOS.length+')':VERD[v][1]+' ('+n[v]+')'}</button>`).join('');
+  $('#finds').innerHTML=HALLAZGOS.filter(h=>st.vf==='todos'||h.v===st.vf).map(h=>`<article class="card find" id="find-${h.id}">
+    <div class="row"><span class="vd ${h.v}">${VERD[h.v][0]} ${VERD[h.v][1]}</span><h3>${esc(h.t)}</h3></div>
+    <p class="cita">${esc(h.cita)}</p>
+    <div><div class="l">Qué encontré</div><p>${esc(h.hall)}</p></div>
+    <div><div class="l">En la app</div><p>${esc(h.app)}</p></div></article>`).join('');
+}
+
+/* ---------- Estado y eventos ---------- */
+function setOrigen(code,dest){
+  st.origen=code; try{localStorage.setItem('rueda-origen',code);}catch(e){}
+  const o=clave(code); if(!dest||dest===code)dest=st.dest;
+  if(dest===code)dest=CLAVES.find(k=>k!==o&&relacion(o,k).id==='e0').code;
+  st.dest=dest; render();
+}
+function render(){
+  dibujarRueda(); dibujarLeyenda(); lista(); tecnica(); recorridos(); catalogo(); revision();
+}
+function mostrar(tab){
+  if(!['rueda','recorridos','catalogo','revision'].includes(tab))tab='rueda';
+  $$('.sec').forEach(s=>s.classList.toggle('on',s.id==='sec-'+tab));
+  $$('.tabs a').forEach(a=>a.setAttribute('aria-selected',String(a.dataset.tab===tab)));
+}
+document.addEventListener('click',e=>{
+  const t=e.target.closest('[data-code],[data-dest],[data-origen],[data-play],[data-preset],[data-modo],[data-ir],[data-ver],[data-vf],[data-find]'); if(!t)return;
+  const d=t.dataset;
+  if(d.code){ if(d.code!==st.origen)setOrigen(d.code); }
+  else if(d.origen){setOrigen(d.origen);}
+    else if(d.preset){const P=PRESETS.find(x=>x[0]===d.preset);if(P){st.preset=P[0];st.vis=new Set(P[2]);render();}}
+  else if(d.ir){setOrigen(d.ir,d.next); location.hash='rueda';}
+  else if(d.ver){st.dest=d.ver;render();const t=document.getElementById('tecnica');if(t)t.scrollIntoView({block:'start'});}
+  else if(d.vf){st.vf=d.vf;revision();}
+});
+const wheel=$('#wheel');
+wheel.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){const g=e.target.closest('.cell');if(g){e.preventDefault();g.dispatchEvent(new MouseEvent('click',{bubbles:true}));}}});
+window.addEventListener('hashchange',()=>mostrar(location.hash.slice(1)));
+mostrar(location.hash.slice(1)); render();
+})();
+</script>
+
+</body>
+</html>
