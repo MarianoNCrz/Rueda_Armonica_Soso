@@ -164,27 +164,23 @@ footer{margin-top:36px;font-size:13px;color:var(--dim);max-width:78ch}
 .presets button[aria-pressed="true"]{background:var(--panel2);opacity:1;box-shadow:inset 0 0 0 1px var(--fg)}
 .presets .dots{display:flex;gap:3px;height:9px}
 .presets .dots i{width:9px;height:9px;border-radius:50%;background:var(--lc)}
-.lvcards{display:grid;gap:10px}
-.lvcard{background:var(--panel);border:1px solid var(--line);border-left:5px solid var(--lc);border-radius:12px;padding:10px 12px}
-.lvh{display:flex;align-items:center;gap:9px;margin-bottom:6px}
-.lvh .num{flex:none;width:20px;height:20px;border-radius:50%;background:var(--lc)}
-.lvh p{font-size:14px;line-height:1.3}
-.lvh b{font-family:var(--f-head)}
-.mv{display:grid;grid-template-columns:3.2em minmax(0,1fr) 4.6em;gap:8px;align-items:center;padding:3px 0}
-.mv.cols{padding:2px 0 0}
-.mv.cols span{font-size:10.5px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:#c9cdd8}
-.mv.cols span:last-child,.mv .ene{text-align:center}
-.mv .paso{font:700 15px var(--f-mono);white-space:nowrap}
-.mv .tono{display:flex;align-items:center;gap:8px;min-width:0;font-size:14px}
-.mv .ene{font-size:20px;font-weight:700;line-height:1}
-.fam+.fam{margin-top:8px;padding-top:8px;border-top:1px solid var(--line)}
-.info{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px;margin-top:6px}
-.info div{background:#2a2e3d;border:1px solid #454b60;border-radius:8px;padding:5px 8px;font-size:13px;line-height:1.3;display:flex;align-items:baseline;gap:8px}
-.info dt{flex:none;width:5.6em;font-size:10px;letter-spacing:.05em;text-transform:uppercase;color:#d6d9e3;font-weight:700;}
-.info .w2{grid-column:1/-1}
-.info dd{margin:0;color:#fff;font-weight:600;hyphens:auto}
-.code{font-size:12.5px}
-@media (max-width:375px){.info div{font-size:12.5px}}
+.leyenda{font-size:12px;color:#c9cdd8;margin:0 0 6px;display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.lvcards{display:grid;gap:7px}
+.lvcard{background:var(--panel);border:1px solid var(--line);border-left:5px solid var(--lc);border-radius:10px;padding:7px 9px}
+.lvh{display:flex;align-items:center;gap:6px;font-size:13px;line-height:1.25;margin:0 0 5px}
+.lvh .num{flex:none;width:14px;height:14px;border-radius:50%;background:var(--lc)}
+.lvh b{font-family:var(--f-head);white-space:nowrap}
+.fam+.fam{margin-top:6px;padding-top:6px;border-top:1px solid var(--line)}
+.mvs{display:flex;flex-wrap:wrap;gap:4px 14px;margin-bottom:4px}
+.mv{display:inline-flex;align-items:center;gap:5px;font-size:13.5px;white-space:nowrap}
+.mv .paso{font:700 13.5px var(--f-mono);min-width:1.9em}
+.mv b{line-height:1.2}
+.mv .ene{font-size:16px;font-weight:700;line-height:1;margin-left:1px}
+.code{font-size:12px;padding:1px 5px;min-width:2.8em}
+.info{display:grid;grid-template-columns:auto max-content auto minmax(0,1fr);gap:3px 7px;margin:0;align-items:baseline;background:#2a2e3d;border:1px solid #454b60;border-radius:7px;padding:5px 8px;font-size:12.5px;line-height:1.3}
+.info dt{font-size:9px;letter-spacing:.04em;text-transform:uppercase;color:#d6d9e3;font-weight:700}
+.info dd{margin:0;color:#fff;font-weight:600}
+.info dd.s{padding-right:6px;border-right:1px solid #454b60}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 </head>
@@ -499,14 +495,12 @@ function lista(){
     for(const [fam,its] of fams){
       its.sort((x,y)=>y.r.d-x.r.d);
       const R=REL[fam];
-      body+=`<div class="fam">${its.map(({k,r})=>`<div class="mv"><span class="paso">${pasoTxt(r)}</span>
-          <span class="tono">${codeChip(k,N.n)}<b>${k.nombre}</b></span><span class="ene">${flecha(r)}</span></div>`).join('')}
-        <dl class="info"><div><dt>Tensión</dt><dd>${N.tension}</dd></div><div><dt>Riesgo</dt><dd>${N.riesgo}</dd></div><div class="w2"><dt>Ánimo</dt><dd>${esc(R.animo)}</dd></div><div class="w2"><dt>Blend</dt><dd>${esc(R.blend)}</dd></div></dl></div>`;
+      body+=`<div class="fam"><div class="mvs">${its.map(({k,r})=>`<span class="mv"><span class="paso">${pasoTxt(r)}</span>${codeChip(k,N.n)}<b>${k.nombre}</b><span class="ene">${flecha(r)}</span></span>`).join('')}</div>
+        <dl class="info"><dt>Tensión</dt><dd class="s">${N.tension}</dd><dt>Ánimo</dt><dd>${esc(R.animo)}</dd><dt>Riesgo</dt><dd class="s">${N.riesgo}</dd><dt>Blend</dt><dd>${esc(R.blend)}</dd></dl></div>`;
     }
-    h+=`<article class="lvcard" style="${lvVar(N.n)}"><div class="lvh"><span class="num"></span><p><b>${N.nombre}:</b> ${esc(N.corto)}</p></div>
-      <div class="mv cols"><span>Pasos</span><span>Tono</span><span>Energía</span></div>${body}</article>`;
+    h+=`<article class="lvcard" style="${lvVar(N.n)}"><p class="lvh"><span class="num"></span><b>${N.nombre}:</b> ${esc(N.corto)}</p>${body}</article>`;
   }
-  $('#lista').innerHTML=`<div class="lvcards">${h}</div>`;
+  $('#lista').innerHTML=`<p class="leyenda"><b>+1</b> pasos · <span class="code" style="--lc:var(--panel2)">9A</span> tono · <b>↑↓</b> energía</p><div class="lvcards">${h}</div>`;
 }
 
 /* ---------- Recorridos ---------- */
